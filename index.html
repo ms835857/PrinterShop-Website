@@ -3,147 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore printer sales, rentals and repairs in the Ehsan Printers website demo.">
-  <meta name="theme-color" content="#091d2f">
-  <title>Ehsan Printers | Sales, Rentals &amp; Repairs</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Printer Rental, Sales & Repairs | Ehsan Printers</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./demo-data.js"></script>
+  <script defer src="./app.js"></script>
 </head>
-<body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM6 12h.01"/></symbol>
-    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h6"/></symbol>
-    <symbol id="wrench" viewBox="0 0 24 24"><path d="M14.4 6.4a1 1 0 0 0 0 1.4l1.8 1.8a1 1 0 0 0 1.4 0l4-4a6 6 0 0 1-7.9 7.9L6 21a2.1 2.1 0 0 1-3-3l7.5-7.7a6 6 0 0 1 7.9-7.9z"/></symbol>
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="chat" viewBox="0 0 24 24"><path d="M20.7 11.5a8.6 8.6 0 0 1-8.7 8.7 8.5 8.5 0 0 1-3.7-.8L4 21l1.3-4.4a8.7 8.7 0 1 1 15.4-5.1Z"/><path d="M9 9c0 3 2 5 5 6l1-1.5M9 9l1-1"/></symbol>
-  </svg>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="brand" href="./" aria-label="Ehsan Printers home"><span class="brand-mark"><svg><use href="#printer"/></svg></span><span>Ehsan<span class="brand-accent">Printers</span></span></a>
-      <button class="menu-toggle icon-button" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false"><span></span><span></span><span></span></button>
-      <nav id="site-nav" aria-label="Main navigation">
-        <a href="#printers">Printers</a><a href="#rentals">Rentals</a><a href="#repairs">Repairs</a><a href="#operator">Shop dashboard</a>
-      </nav>
-      <button class="button button-dark header-action" type="button" data-request="General inquiry"><svg><use href="#chat"/></svg> Get a quote</button>
-    </div>
-  </header>
-  <main id="main">
-    <section class="hero">
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span> SALES · RENTALS · REPAIRS</p>
-          <h1>Printers for work<br class="wide-only"> <em>and events.</em></h1>
-          <p class="hero-detail">Buy a tested printer, rent machines for your next event, or get your own printer back up and running.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#printers">Browse printers <svg><use href="#arrow"/></svg></a>
-            <a class="button button-ghost" href="#rentals">Explore rentals</a>
-          </div>
-          <div class="hero-benefits"><span><svg><use href="#check"/></svg> Tested equipment</span><span><svg><use href="#check"/></svg> Event backup support</span></div>
-        </div>
-        <div class="hero-media">
-          <img src="assets/hero.webp" alt="Office printers in a dark blue showroom" width="1500" height="1000" fetchpriority="high">
-        </div>
-      </div>
-    </section>
-    <div class="wrap service-links" aria-label="Shop services">
-      <a href="#printers"><span class="service-icon"><svg><use href="#printer"/></svg></span><span><strong>Buy a printer</strong><small>Laser, inkjet and copiers</small></span><svg class="service-arrow"><use href="#arrow"/></svg></a>
-      <a href="#rentals"><span class="service-icon"><svg><use href="#calendar"/></svg></span><span><strong>Rent equipment</strong><small>Daily, weekly or monthly</small></span><svg class="service-arrow"><use href="#arrow"/></svg></a>
-      <a href="#repairs"><span class="service-icon"><svg><use href="#wrench"/></svg></span><span><strong>Book a repair</strong><small>Shop drop-off or on-site service</small></span><svg class="service-arrow"><use href="#arrow"/></svg></a>
-    </div>
-    <section class="wrap section catalog" id="printers">
-      <div class="section-head">
-        <div><p class="eyebrow">THE PRINTER CATALOG</p><h2>Find the right printer.</h2><p>Explore sample equipment for sale and rent. Prices are in PKR.</p></div>
-        <label class="search"><svg><use href="#search"/></svg><span class="visually-hidden">Search printers</span><input type="search" id="catalog-search" placeholder="Search printers"></label>
-      </div>
-      <div class="catalog-toolbar">
-        <div class="filters" aria-label="Filter by machine type">
-          <button type="button" aria-pressed="true" data-filter="all">All printers</button>
-          <button type="button" aria-pressed="false" data-filter="laser">Laser</button>
-          <button type="button" aria-pressed="false" data-filter="copier">Copiers</button>
-          <button type="button" aria-pressed="false" data-filter="inkjet">Inkjet</button>
-        </div>
-        <p id="catalog-count" role="status">3 printers</p>
-      </div>
-      <div class="product-grid">
-        <article class="product" data-type="laser">
-          <div class="product-image"><span>Used imported</span><img src="assets/laser.webp" width="170" height="139" alt="White desktop laser printer" loading="lazy"></div>
-          <div class="product-body"><p class="product-type">MONO LASER</p><h3>HP LaserJet Enterprise M506</h3><p>For everyday office documents and reports.</p><div class="product-end"><strong>PKR 45,000</strong><button class="button button-outline" type="button" data-request="Printer inquiry" data-item="HP LaserJet Enterprise M506 · Used imported · PKR 45,000">Inquire</button></div></div>
-        </article>
-        <article class="product" data-type="copier">
-          <div class="product-image"><span>Used imported</span><img src="assets/copier.webp" width="103" height="167" alt="Freestanding office copier" loading="lazy"></div>
-          <div class="product-body"><p class="product-type">OFFICE COPIER</p><h3>Canon imageRUNNER 2520</h3><p>For teams that need to print, copy and scan.</p><div class="product-end"><strong>PKR 85,000</strong><button class="button button-outline" type="button" data-request="Printer inquiry" data-item="Canon imageRUNNER 2520 · Used imported · PKR 85,000">Inquire</button></div></div>
-        </article>
-        <article class="product" data-type="inkjet">
-          <div class="product-image"><span>Rental available</span><img src="assets/colour.webp" width="170" height="126" alt="Compact black colour printer" loading="lazy"></div>
-          <div class="product-body"><p class="product-type">COLOUR INKJET</p><h3>Colour all-in-one</h3><p>For colour handouts and occasional scanning.</p><div class="product-end"><strong>PKR 5,000 <small>/ month</small></strong><button class="button button-outline" type="button" data-request="Rental request" data-item="Colour all-in-one">Inquire</button></div></div>
-        </article>
-      </div>
-      <p class="empty" id="catalog-empty" hidden>No matching printers. Try a different search or filter.</p>
-    </section>
-    <section class="rental section" id="rentals">
-      <div class="wrap">
-        <div class="section-head"><div><p class="eyebrow">RENTALS &amp; EVENTS</p><h2>Rent for as long as you need.</h2><p>Choose a rental period for your event, project or office.</p></div></div>
-        <div class="rental-grid">
-          <article><svg><use href="#calendar"/></svg><h3>Daily rental</h3><p>For conferences, exams and one-day events.</p><span class="rate">From <strong>PKR 1,500</strong> / day</span><button class="button button-outline" type="button" data-request="Rental request" data-item="Daily rental">Request daily rental</button></article>
-          <article><svg><use href="#calendar"/></svg><h3>Weekly rental</h3><p>For exhibitions, training and short projects.</p><span class="rate">From <strong>PKR 3,500</strong> / week</span><button class="button button-outline" type="button" data-request="Rental request" data-item="Weekly rental">Request weekly rental</button></article>
-          <article><svg><use href="#calendar"/></svg><h3>Monthly rental</h3><p>For offices and longer assignments.</p><span class="rate">From <strong>PKR 5,000</strong> / month</span><button class="button button-outline" type="button" data-request="Rental request" data-item="Monthly rental">Request monthly rental</button></article>
-        </div>
-      </div>
-    </section>
-    <section class="wrap section" id="repairs">
-      <div class="repair-panel">
-        <div class="repair-visual" aria-hidden="true"><svg><use href="#wrench"/></svg></div>
-        <div><p class="eyebrow">REPAIR DESK</p><h2>Get back to printing.</h2><p>Paper jams, power faults and connection issues. Tell us what’s wrong and choose shop drop-off or on-site service.</p></div>
-        <button class="button button-primary" type="button" data-request="Repair request">Request a repair <svg><use href="#arrow"/></svg></button>
-      </div>
-    </section>
-    <section class="operator section" id="operator">
-      <div class="wrap operator-layout">
-        <div class="operator-copy"><p class="eyebrow">FOR THE SHOP TEAM</p><h2>Rentals and khata in one place.</h2><p>See what’s out on rent, what’s due back and how much customers still owe.</p><a class="button button-dark" href="dashboard.html">Open dashboard demo <svg><use href="#arrow"/></svg></a></div>
-        <div class="dashboard-preview" aria-label="Sample shop dashboard">
-          <div class="preview-heading"><strong><svg><use href="#grid"/></svg> Shop overview</strong><span>Sample data</span></div>
-          <div class="preview-stats"><div><small>In inventory</small><strong>52</strong></div><div><small>Out on rent</small><strong>18</strong></div><div><small>Pending khata</small><strong>PKR 145,000</strong></div></div>
-          <div class="preview-row"><span>City Exhibition <small>2 machines</small></span><span class="status status-amber">Due today</span></div>
-          <div class="preview-row"><span>Atlas Training <small>1 machine</small></span><span class="status status-red">Overdue</span></div>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer><div class="wrap footer-inner"><a class="brand" href="./"><span class="brand-mark"><svg><use href="#printer"/></svg></span><span>Ehsan<span class="brand-accent">Printers</span></span></a><p>Website demo · Availability and rates are illustrative.</p><button class="text-button" type="button" data-request="General inquiry">Contact the shop <svg><use href="#chat"/></svg></button></div></footer>
-  <dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title">
-    <div class="dialog-heading"><div><p class="eyebrow">EHSAN PRINTERS</p><h2 id="request-title">Get a quote</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close request">×</button></div>
-    <p id="selected-item" class="selected-item" hidden></p>
-    <form id="request-form">
-      <p class="form-note">Try the request flow with sample details. The demo creates a message preview.</p>
-      <div class="form-grid">
-        <label>Name<input name="name" autocomplete="name" required maxlength="80" placeholder="e.g. Ali Khan"></label>
-        <label>Mobile number<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="e.g. 0300 0000000"></label>
-      </div>
-      <fieldset id="rental-fields" disabled hidden>
-        <legend>Rental details</legend>
-        <label>Delivery area or venue<input name="venue" required maxlength="160" placeholder="e.g. Main office or event hall"></label>
-        <div class="form-grid"><label>Start date<input type="date" name="start" required></label><label>Return date<input type="date" name="end" required></label></div>
-        <label>Quantity<input type="number" name="quantity" min="1" max="100" value="1" required></label>
-      </fieldset>
-      <fieldset id="repair-fields" disabled hidden>
-        <legend>Repair details</legend>
-        <label>Printer brand and model<input name="model" required maxlength="100" placeholder="e.g. HP LaserJet M506"></label>
-        <label>Service preference<select name="preference"><option>Shop drop-off</option><option>On-site service</option></select></label>
-      </fieldset>
-      <label id="notes-label"><span>Notes</span><textarea name="notes" maxlength="450" rows="2" placeholder="How can we help?"></textarea></label>
-      <button class="button button-dark full" type="submit">Preview inquiry</button>
-    </form>
-    <div id="request-result" hidden>
-      <p class="form-note">Your draft is ready to copy. This demo keeps your draft in this tab.</p>
-      <pre id="message-preview" tabindex="-1"></pre>
-      <div class="dialog-actions"><button class="button button-outline" type="button" id="edit-request">Edit details</button><button class="button button-dark" type="button" id="copy-request">Copy message</button></div>
-      <p class="form-note" id="copy-status" role="status"></p>
-    </div>
-  </dialog>
+<body data-root="./" data-page="home">
+  <div id="app"></div>
+  <noscript>This demo requires JavaScript. Is demo ke liye JavaScript zaroori hai.</noscript>
 </body>
 </html>
