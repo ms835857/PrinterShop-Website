@@ -44,6 +44,8 @@ const icons = {
   yt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>',
   x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
   wa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+  close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
 };
 
 function waLink(label, message, small = false) {
@@ -502,17 +504,48 @@ function render() {
   const chat = t("WhatsApp", "WhatsApp");
   const hello = t("Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.", "Assalam o Alaikum, mujhe Ehsan Printers ki services ki maloomat chahiye.");
   app.innerHTML = `<a class="skip" href="#main">${t("Skip to content", "Asal matn par jayein")}</a>
-    <header class="public-header"><div class="navbar"><a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
+    <header class="public-header"><div class="navbar"><a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="28" height="28" alt="">Ehsan Printers</a>
+    <nav aria-label="${t("Main navigation", "Bunyadi menu")}">${navItems.map(([route, en, ur]) => `<a href="${path(route)}" ${page === (route || "home") || (page === "detail" && route === "printers") ? 'aria-current="page"' : ""}>${t(en, ur)}</a>`).join("")}</nav>
     <div class="header-actions">
-      <div class="language" aria-label="${t("Language", "Zabaan")}"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">EN</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">Urdu</button></div>
+      <div class="language" aria-label="${t("Language", "Zabaan")}"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">EN</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">UR</button></div>
       <select class="palette-select" data-palette-select aria-label="Color scheme" title="Switch color scheme">
         ${Demo.palettes.map((p) => `<option value="${p.id}"${p.id === currentPal ? " selected" : ""}>${p.label}</option>`).join("")}
       </select>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Day mode" : "Night mode"}">${isDark ? icons.sun : icons.moon}</button>
       <a class="button compact primary" href="${path("admin")}">${t("Admin", "Admin")}</a>
       ${callButton("compact call-hide")}
+      <button type="button" class="icon-btn menu-toggle" id="open-menu" aria-label="${t("Open menu", "Menu kholein")}" aria-expanded="false">${icons.menu}</button>
     </div>
-    <nav aria-label="${t("Main navigation", "Bunyadi menu")}">${navItems.map(([route, en, ur]) => `<a href="${path(route)}" ${page === (route || "home") || (page === "detail" && route === "printers") ? 'aria-current="page"' : ""}>${t(en, ur)}</a>`).join("")}</nav></div></header>
+    </div></header>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="mobile-drawer" id="mobile-drawer" aria-label="${t("Mobile navigation", "Mobile menu")}" aria-hidden="true">
+      <div class="spread">
+        <a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="28" height="28" alt="">Ehsan Printers</a>
+        <button type="button" class="icon-btn" id="close-menu" aria-label="${t("Close menu", "Menu band karein")}">${icons.close}</button>
+      </div>
+      <div class="drawer-nav">
+        ${navItems.map(([route, en, ur]) => `<a href="${path(route)}" ${page === (route || "home") || (page === "detail" && route === "printers") ? 'aria-current="page"' : ""}><span>${t(en, ur)}</span><span>→</span></a>`).join("")}
+      </div>
+      <div class="drawer-section">
+        <label>${t("Color scheme", "Rang ki theme")}
+          <select data-palette-select aria-label="Color scheme">
+            ${Demo.palettes.map((p) => `<option value="${p.id}"${p.id === currentPal ? " selected" : ""}>${p.label}</option>`).join("")}
+          </select>
+        </label>
+        <div class="spread">
+          <span class="muted">${t("Display mode", "Mode")}</span>
+          <button type="button" class="button compact" data-theme-toggle>${isDark ? icons.sun : icons.moon} ${isDark ? t("Day Mode", "Day Mode") : t("Night Mode", "Night Mode")}</button>
+        </div>
+        <div class="spread">
+          <span class="muted">${t("Language", "Zabaan")}</span>
+          <div class="language"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">English</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">Urdu</button></div>
+        </div>
+      </div>
+      <div class="drawer-section">
+        <a class="button primary" href="${path("admin")}">${t("Open Admin Khata Demo", "Admin Khata Demo kholein")}</a>
+        ${waLink(chat, hello)}
+      </div>
+    </aside>
     <main id="main">${views[page]()}</main>
     ${renderFooter()}
     <div class="mobile-contact">${waLink(chat, hello)}${callButton()}</div>`;
@@ -520,15 +553,30 @@ function render() {
     if (Demo.lang() === button.dataset.lang) return;
     Demo.setLang(button.dataset.lang);
     render();
-    app.querySelector(`[data-lang="${button.dataset.lang}"]`).focus();
+    app.querySelector(`[data-lang="${button.dataset.lang}"]`)?.focus();
   }));
-  app.querySelector("[data-palette-select]")?.addEventListener("change", (event) => {
-    Demo.setPalette(event.target.value);
-  });
-  app.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  app.querySelectorAll("[data-palette-select]").forEach((sel) => sel.addEventListener("change", (event) => {
+    const val = Demo.setPalette(event.target.value);
+    app.querySelectorAll("[data-palette-select]").forEach((other) => { other.value = val; });
+  }));
+  app.querySelectorAll("[data-theme-toggle]").forEach((btn) => btn.addEventListener("click", () => {
     Demo.setTheme(Demo.theme() === "dark" ? "light" : "dark");
     render();
-  });
+  }));
+  const drawer = document.querySelector("#mobile-drawer");
+  const backdrop = document.querySelector("#drawer-backdrop");
+  const openBtn = document.querySelector("#open-menu");
+  const closeBtn = document.querySelector("#close-menu");
+  function setDrawer(open) {
+    drawer?.classList.toggle("is-open", open);
+    backdrop?.classList.toggle("is-open", open);
+    drawer?.setAttribute("aria-hidden", String(!open));
+    openBtn?.setAttribute("aria-expanded", String(open));
+    if (open) closeBtn?.focus();
+  }
+  openBtn?.addEventListener("click", () => setDrawer(true));
+  closeBtn?.addEventListener("click", () => setDrawer(false));
+  backdrop?.addEventListener("click", () => setDrawer(false));
   app.querySelectorAll("[data-wa]").forEach((link) => link.addEventListener("click", () => Demo.countTap()));
   if (page === "home") initializeCarousel();
   if (page === "printers") initializeListing();

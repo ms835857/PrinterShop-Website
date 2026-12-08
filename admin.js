@@ -291,12 +291,12 @@ function render() {
     <header class="admin-header"><div class="wrap spread">
       <a href="#today" class="brand"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
       <div class="actions">
-        <span class="pill">Owner Demo</span>
+        <span class="pill admin-owner-pill">Owner Demo</span>
         <select class="palette-select" data-palette-select aria-label="Color scheme" title="Switch color scheme">
           ${Demo.palettes.map((p) => `<option value="${p.id}"${p.id === currentPal ? " selected" : ""}>${p.label}</option>`).join("")}
         </select>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Day mode" : "Night mode"}">${isDark ? navIcons.sun : navIcons.moon}</button>
-        <a class="button compact" href="${root}">Customer Site</a>
+        <a class="button compact" href="${root}">Site</a>
       </div>
     </div></header>
     <main class="wrap admin-main stack" id="main">${content[view]()}<p id="admin-status" class="muted" role="status">${esc(statusMessage)}</p></main>
