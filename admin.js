@@ -3,6 +3,15 @@
 const { shop, rates, money, escape: esc, date, today, balance, held, openItems } = Demo;
 const app = document.querySelector("#app");
 const root = document.body.dataset.root;
+const navIcons = {
+  today: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+  rentals: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  khata: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+  machines: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  more: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+};
 const tabs = [["today", "Today"], ["rentals", "Rentals"], ["khata", "Khata"], ["machines", "Machines"], ["more", "More"]];
 const byId = (id) => document.getElementById(id);
 const option = (value, label = value, current = "") => `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(label)}</option>`;
@@ -34,6 +43,8 @@ function navigate(view, id = "") {
 function rentalStatus(rental) {
   if (openItems(rental).length && rental.end < today()) return badge("Overdue", "red");
   if (openItems(rental).length && rental.end === today()) return badge("Due today", "amber");
+  if (rental.status === "Confirmed") return badge("Confirmed", "green");
+  if (rental.status === "Request") return badge("New request", "amber");
   return badge(rental.status);
 }
 function call(client) {
@@ -53,26 +64,76 @@ function listItem(record, kind, detail, tag) {
 function queue(title, records, renderItem, fallback) {
   return `<section class="card queue"><h2>${title} <span>${records.length}</span></h2>${records.length ? records.map(renderItem).join("") : empty(fallback)}</section>`;
 }
+function compactMoney(val) {
+  if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`;
+  return String(val);
+}
 function todayView(state) {
   const active = state.rentals.filter((rental) => openItems(rental).length);
+  const onRentCount = active.reduce((count, rental) => count + openItems(rental).length, 0);
   const repairReady = state.repairs.filter((repair) => repair.status === "Ready");
+  const activeRepairs = state.repairs.filter((repair) => !["Delivered", "Not repairable / Returned"].includes(repair.status));
+  const maintCount = state.machines.filter(Demo.maintenance).length;
   const available = state.machines.filter((machine) => machine.status === "Available" && !Demo.onRent(state, machine.code) &&
     !Demo.conflict(state, machine.code, today(), today())).length;
+  const totalBaqaya = Demo.rentBalance(state);
+  const totalDeposits = state.rentals.reduce((sum, rental) => sum + held(rental), 0);
+  const totalBilled = records(state).reduce((sum, rec) => sum + rec.ledger.filter((e) => e.kind === "charge" && !e.voided).reduce((s, e) => s + e.amount, 0), 0);
+  const totalCollected = records(state).reduce((sum, rec) => sum + rec.ledger.filter((e) => e.kind === "payment" && Demo.signed(e)).reduce((s, e) => s + e.amount, 0), 0);
+  const repairEst = activeRepairs.reduce((sum, rep) => sum + rep.estimate, 0);
+
   const metrics = [
-    ["Available", available], ["On rent", active.reduce((count, rental) => count + openItems(rental).length, 0)],
-    ["Under repair", state.machines.filter(Demo.maintenance).length], ["Total baqaya", money(Demo.rentBalance(state)), "owed"],
-    ["Deposits held", money(state.rentals.reduce((sum, rental) => sum + held(rental), 0))],
+    { title: "Available", amount: available, sub: `of ${state.machines.length} total units`, tone: "green" },
+    { title: "On rent", amount: onRentCount, sub: `${active.length} active contracts`, tone: "" },
+    { title: "Under repair", amount: maintCount + activeRepairs.length, sub: `${maintCount} fleet · ${activeRepairs.length} jobs`, tone: "amber" },
+    { title: "Total baqaya", amount: money(totalBaqaya), sub: `${groupByClient(state).filter((g) => g.due > 0).length} clients pending`, tone: "owed" },
+    { title: "Deposits held", amount: money(totalDeposits), sub: "Refundable security", tone: "" },
   ];
+
+  const fleetDenom = Math.max(1, available + onRentCount + maintCount);
+  const rentPct = Math.round((onRentCount / fleetDenom) * 100);
+  const availPct = Math.round((available / fleetDenom) * 100);
+  const maintPct = Math.max(0, 100 - rentPct - availPct);
+
+  const bars = [
+    { label: "Billed", val: totalBilled, cls: "" },
+    { label: "Collected", val: totalCollected, cls: "green" },
+    { label: "Baqaya", val: totalBaqaya, cls: "owed" },
+    { label: "Deposits", val: totalDeposits, cls: "" },
+    { label: "Repairs", val: repairEst, cls: "green" },
+  ];
+  const maxBar = Math.max(1, ...bars.map((b) => b.val));
+
   const rentalRow = (rental) => listItem(rental, "rentals", `${rental.id} · ${rental.quantity} machine(s) · ${date(rental.end)}`, rentalStatus(rental));
-  return `<div class="spread"><h1>Today</h1>${button("+ Quick actions", "quick", "", "primary")}</div>
-    <p class="muted">Rental desk · ${date(today())} · ${state.machines.length} inventory units</p>
-    <div class="metrics">${metrics.map(([title, amount, tone]) => `<article class="card ${tone || ""}"><span>${title}</span><strong>${amount}</strong></article>`).join("")}</div>
+  return `<div class="spread"><div><h1>Today</h1><p class="muted">Rental desk · ${date(today())} · ${state.machines.length} inventory units</p></div>${button("+ Quick actions", "quick", "", "primary")}</div>
+    <div class="metrics">${metrics.map((m, idx) => `<article class="card kpi-card ${m.tone}" style="animation-delay:${idx * 45}ms"><div class="kpi-top"><span>${m.title}</span></div><strong>${m.amount}</strong><span class="kpi-sub">${m.sub}</span></article>`).join("")}</div>
+    <div class="dash-charts">
+      <section class="card chart-card">
+        <div class="spread"><h3>Fleet utilization</h3><span class="pill">${rentPct}% deployed</span></div>
+        <div class="util-bar" role="img" aria-label="Fleet utilization bar">
+          <div class="util-seg rent" style="width:${rentPct}%"></div>
+          <div class="util-seg avail" style="width:${availPct}%"></div>
+          <div class="util-seg maint" style="width:${maintPct}%"></div>
+        </div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--accent)"></i>On rent (${onRentCount})</span>
+          <span><i class="legend-dot" style="background:var(--green)"></i>Available (${available})</span>
+          <span><i class="legend-dot" style="background:var(--amber)"></i>Maintenance (${maintCount})</span>
+        </div>
+      </section>
+      <section class="card chart-card">
+        <div class="spread"><h3>Financial snapshot</h3><span class="pill green">Live ledger</span></div>
+        <div class="bar-chart">
+          ${bars.map((b, i) => `<div class="bar-col"><span class="bar-val">${compactMoney(b.val)}</span><div class="bar-fill ${b.cls}" style="height:${Math.max(12, Math.round((b.val / maxBar) * 68))}px;animation-delay:${i * 70}ms"></div><span class="bar-label">${b.label}</span></div>`).join("")}
+        </div>
+      </section>
+    </div>
     <div class="stack">
-      ${queue("Overdue", active.filter((rental) => rental.end < today()), rentalRow, "No overdue returns.")}
+      ${queue("Overdue returns", active.filter((rental) => rental.end < today()), rentalRow, "No overdue returns.")}
       ${queue("Due today", active.filter((rental) => rental.end === today()), rentalRow, "No returns due today.")}
-      ${queue("Deliveries", state.rentals.filter((rental) => rental.status === "Confirmed"), rentalRow, "No booked deliveries.")}
-      ${queue("New requests", state.rentals.filter((rental) => rental.status === "Request"), rentalRow, "No new requests.")}
-      ${queue("Repairs ready", repairReady, (repair) => listItem(repair, "repairs", repair.model, badge("Ready")), "No repairs ready for collection.")}
+      ${queue("Booked deliveries", state.rentals.filter((rental) => rental.status === "Confirmed"), rentalRow, "No booked deliveries.")}
+      ${queue("New website & desk requests", state.rentals.filter((rental) => rental.status === "Request"), rentalRow, "No new requests.")}
+      ${queue("Repairs ready for pickup", repairReady, (repair) => listItem(repair, "repairs", `${repair.id} · ${repair.model}`, badge("Ready", "green")), "No repairs ready for collection.")}
     </div>`;
 }
 function rentalsView(state, id) {
@@ -86,14 +147,17 @@ function rentalsView(state, id) {
   };
   const rows = state.rentals.filter((rental) => sections[rentalFilter].includes(rental.status));
   return `<div class="spread"><h1>Rentals</h1>${button("New rental", "new-rental", "", "primary")}</div>
-    <div class="switch">${Object.keys(sections).map((section) => `<button class="button compact" type="button" data-action="filter-rent" data-id="${section}" aria-pressed="${section === rentalFilter}">${section}</button>`).join("")}</div>
+    <div class="switch">${Object.keys(sections).map((section) => {
+      const count = state.rentals.filter((r) => sections[section].includes(r.status)).length;
+      return `<button class="button compact" type="button" data-action="filter-rent" data-id="${section}" aria-pressed="${section === rentalFilter}">${section} (${count})</button>`;
+    }).join("")}</div>
     <div class="card queue">${rows.map((rental) => listItem(rental, "rentals", `${rental.id} · ${date(rental.start)} to ${date(rental.end)}`, rentalStatus(rental))).join("") || empty("No rentals in this view.")}</div>`;
 }
 function rentalDetail(rental) {
   const confirmed = rental.status === "Confirmed";
   const isRequest = rental.status === "Request";
   const out = openItems(rental);
-  return `<a class="text-link" href="#rentals">All rentals</a><div class="spread"><h1>${esc(rental.client.name)}</h1>${rentalStatus(rental)}</div>
+  return `<a class="text-link" href="#rentals">← All rentals</a><div class="spread"><h1>${esc(rental.client.name)}</h1>${rentalStatus(rental)}</div>
     <p class="muted">${rental.id} · ${esc(rental.use)} · ${date(rental.start)} to ${date(rental.end)}</p>
     <div class="split detail"><article class="card pad stack"><h2>Booking</h2>${table([
       ["Event", esc(rental.event || rental.use)], ["Machine", `${esc(rates[rental.type].name)} × ${rental.quantity}`],
@@ -140,7 +204,7 @@ function statement(rows, print = false) {
     total += value;
     const canCheque = !item.voided && item.mode === "Cheque";
     return `<div class="record-row"><div><strong>${esc(entryNames[item.kind])} · ${money(item.amount)}</strong><p>${date(item.date)} · ${esc(record.id)}${item.mode ? ` · ${esc(item.mode)}` : ""}${item.cheque ? ` · ${esc(item.cheque)}` : ""}${item.checked ? " · Checked" : ""}${item.note ? ` · ${esc(item.note)}` : ""}${item.voided ? ` · Voided: ${esc(item.voided)}` : ""}</p></div>
-      ${badge(`Balance ${money(total)}`, total > 0 ? "red" : "")}
+      ${badge(`Balance ${money(total)}`, total > 0 ? "red" : "green")}
       ${print ? "" : actions(canCheque && button("Cheque status", "cheque", `${record.id}|${item.id}`, "compact"), !item.voided && item.kind !== "deposit" && button("Void", "void", `${record.id}|${item.id}`, "compact"), !item.voided && item.kind === "payment" && value && button("Receipt", "payment-receipt", `${record.id}|${item.id}`, "compact"))}</div>`;
   }).join("") || empty("No ledger entries yet.")}</section>`;
 }
@@ -148,7 +212,7 @@ function clientRows(groups, query) {
   const term = query.trim().toLowerCase();
   const digits = term.replace(/\D/g, "");
   return groups.filter(({ client }) => !term || client.name.toLowerCase().includes(term) || (digits && client.phone?.replace(/\D/g, "").includes(digits))).map((group) =>
-    `<div class="record-row"><div><h3>${esc(group.client.name)}</h3><p>${esc(group.client.phone || "No sample phone")}</p></div>${badge(money(group.due), group.due > 0 ? "red" : "")}<a class="button compact" href="#khata/${encodeURIComponent(group.key)}">Open</a></div>`).join("") || empty("No matching clients.");
+    `<div class="record-row"><div><h3>${esc(group.client.name)}</h3><p>${esc(group.client.phone || "No sample phone")} · ${group.records.length} record(s)</p></div>${badge(money(group.due), group.due > 0 ? "red" : "green")}<a class="button compact" href="#khata/${encodeURIComponent(group.key)}">Open</a></div>`).join("") || empty("No matching clients.");
 }
 function khataView(state, id) {
   const groups = groupByClient(state);
@@ -156,12 +220,12 @@ function khataView(state, id) {
     const group = groups.find((item) => item.key === id);
     if (!group) return empty("Client could not be found.");
     const rows = group.records.flatMap((record) => record.ledger.map((item) => ({ item, record })));
-    return `<a class="text-link" href="#khata">All clients</a><h1>${esc(group.client.name)}</h1>
-      <div class="metrics two"><div class="card owed"><span>Baqaya</span><strong>${money(group.due)}</strong></div><div class="card"><span>Deposit held</span><strong>${money(group.deposit)}</strong></div></div>
+    return `<a class="text-link" href="#khata">← All clients</a><h1>${esc(group.client.name)}</h1>
+      <div class="metrics two"><div class="card kpi-card owed"><span>Baqaya</span><strong>${money(group.due)}</strong></div><div class="card kpi-card"><span>Deposit held</span><strong>${money(group.deposit)}</strong></div></div>
       ${actions(button("Receive payment", "payment", group.records.find((record) => record.ledger.length)?.id || "", "primary"), button("Share statement", "statement", group.key))}${statement(rows)}`;
   }
   return `<div class="spread"><h1>Khata</h1>${button("Receive payment", "payment", "", "primary")}</div>
-    ${input("client-search", "Search by name or phone", clientQuery, 'id="client-search" type="search"')}
+    ${input("client-search", "Search by name or phone", clientQuery, 'id="client-search" type="search" placeholder="Search client…"')}
     <div class="card queue" id="client-results">${clientRows(groups, clientQuery)}</div>`;
 }
 function machineStatus(state, machine) {
@@ -174,7 +238,7 @@ function machinesView(state, id) {
     const machine = state.machines.find((item) => item.code === id);
     if (!machine) return empty("Machine could not be found.");
     const history = state.rentals.filter((rental) => rental.items.some((item) => item.code === machine.code));
-    return `<a href="#machines" class="text-link">All machines</a><div class="spread"><h1>${esc(machine.code)}</h1>${button("Edit machine", "machine", machine.code)}</div>
+    return `<a href="#machines" class="text-link">← All machines</a><div class="spread"><h1>${esc(machine.code)}</h1>${button("Edit machine", "machine", machine.code, "primary")}</div>
       <div class="split detail"><article class="card pad">${table([
         ["Model", esc(machine.model)], ["Serial", esc(machine.serial)], ["Purpose", esc(machine.purpose)],
         ["Status", badge(machineStatus(state, machine))], ["Current meter", machine.meter.toLocaleString("en-PK")],
@@ -183,13 +247,17 @@ function machinesView(state, id) {
       <section class="card queue"><h2>Rental history</h2>${history.map((rental) => listItem(rental, "rentals", `${rental.id} · ${date(rental.start)} to ${date(rental.end)}`, rentalStatus(rental))).join("") || empty("No rental history.")}</section>`;
   }
   return `<div class="spread"><h1>Machines</h1>${button("Add machine", "machine", "", "primary")}</div>
-    <div class="card queue">${state.machines.map((machine) => `<div class="record-row"><div><h3>${esc(machine.code)}</h3><p>${esc(machine.model)} · ${esc(machine.purpose)}</p></div>${badge(machineStatus(state, machine))}<a class="button compact" href="#machines/${encodeURIComponent(machine.code)}">Open</a></div>`).join("")}</div>`;
+    <div class="card queue">${state.machines.map((machine) => {
+      const st = machineStatus(state, machine);
+      const tone = st === "Available" ? "green" : st === "In maintenance" ? "amber" : st === "On rent" ? "" : "red";
+      return `<div class="record-row"><div><h3>${esc(machine.code)}</h3><p>${esc(machine.model)} · ${esc(machine.purpose)} · ${machine.meter.toLocaleString("en-PK")} pgs</p></div>${badge(st, tone)}<a class="button compact" href="#machines/${encodeURIComponent(machine.code)}">Open</a></div>`;
+    }).join("")}</div>`;
 }
 function repairsView(state, id) {
   if (id) {
     const repair = state.repairs.find((item) => item.id === id);
     if (!repair) return empty("Repair could not be found.");
-    return `<a class="text-link" href="#repairs">All repairs</a><div class="spread"><h1>${esc(repair.model)}</h1>${badge(repair.status)}</div>
+    return `<a class="text-link" href="#repairs">← All repairs</a><div class="spread"><h1>${esc(repair.model)}</h1>${badge(repair.status, repair.status === "Ready" ? "green" : "")}</div>
       <div class="card pad stack">${table([
         ["Ticket", esc(repair.id)], ["Customer", esc(repair.client.name)], ["Problem", esc(repair.problem)],
         ["Accessories", esc(repair.accessories || "—")], ["Estimate", money(repair.estimate)], ["Advance", money(repair.advance)],
@@ -197,25 +265,48 @@ function repairsView(state, id) {
         ["Approval", repair.approved ? "Approved" : "Not recorded"], ["Repair warranty", repair.warranty ? `${repair.warranty} days` : "—"],
       ])}${actions(repair.status !== "Delivered" && button("Edit ticket", "repair", repair.id, "primary"), button("WhatsApp", "repair-message", repair.id), repair.ledger.length && button("Receipt", "receipt", repair.id))}</div>${repair.ledger.length ? statement(repair.ledger.map((item) => ({ item, record: repair }))) : ""}`;
   }
-  return `<div class="spread"><h1>Repairs</h1>${button("New repair", "repair", "", "primary")}</div><div class="card queue">${state.repairs.map((repair) => listItem(repair, "repairs", `${repair.id} · ${repair.model}`, badge(repair.status))).join("")}</div>`;
+  return `<div class="spread"><h1>Repairs</h1>${button("New repair", "repair", "", "primary")}</div><div class="card queue">${state.repairs.map((repair) => listItem(repair, "repairs", `${repair.id} · ${repair.model}`, badge(repair.status, repair.status === "Ready" ? "green" : ""))).join("")}</div>`;
 }
 function render() {
   const [view, encoded] = getRoute();
   const id = decodeURIComponent(encoded);
   const state = Demo.load();
+  const isDark = Demo.theme() === "dark";
+  const overdueOrDue = state.rentals.filter((r) => openItems(r).length && r.end <= today()).length;
+  const reqCount = state.rentals.filter((r) => r.status === "Request").length;
+  const readyRepairs = state.repairs.filter((r) => r.status === "Ready").length;
+  const badges = { today: overdueOrDue, rentals: reqCount, more: readyRepairs };
+
   const content = {
     today: () => todayView(state), rentals: () => rentalsView(state, id), khata: () => khataView(state, id),
     machines: () => machinesView(state, id), repairs: () => repairsView(state, id),
-    more: () => `<h1>More</h1><div class="card pad stack"><a class="button" href="#repairs">Repair jobs</a>
+    more: () => `<h1>More</h1><div class="card pad stack"><a class="button primary" href="#repairs">Repair jobs (${state.repairs.length})</a>
+      <a class="button" href="${root}">View customer website</a>
       <p>Customer WhatsApp taps in this browser: <strong>${state.taps}</strong></p>
-      ${paragraph("This demo shares sample requests only in this browser. Use fictional details. Refreshing keeps demo changes.")}
-      ${button("Reset demo", "reset", "", "danger")}</div>`,
+      ${paragraph("This demo shares sample requests only in this browser. Refreshing keeps your demo changes.")}
+      ${button("Reset demo data", "reset", "", "danger")}</div>`,
   };
   app.innerHTML = `<a class="skip" href="#main">Skip to content</a>
-    <header class="admin-header"><div class="wrap spread"><a href="#today" class="brand"><img src="${root}assets/mark.svg" width="36" height="36" alt="">Ehsan Printers</a><span class="pill">Owner demo · Sample data</span></div></header>
+    <header class="admin-header"><div class="wrap spread">
+      <a href="#today" class="brand"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
+      <div class="actions">
+        <span class="pill">Owner Demo</span>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Light mode" : "Dark mode"}">${isDark ? navIcons.sun : navIcons.moon}</button>
+        <a class="button compact" href="${root}">Customer Site</a>
+      </div>
+    </div></header>
     <main class="wrap admin-main stack" id="main">${content[view]()}<p id="admin-status" class="muted" role="status">${esc(statusMessage)}</p></main>
-    <nav class="admin-nav" aria-label="Owner navigation">${tabs.map(([route, label]) => `<a href="#${route}" ${(view === route || view === "repairs" && route === "more") ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+    <nav class="admin-nav" aria-label="Owner navigation">${tabs.map(([route, label]) => {
+      const current = view === route || (view === "repairs" && route === "more");
+      const count = badges[route] || 0;
+      return `<a href="#${route}" ${current ? 'aria-current="page"' : ""}>${navIcons[route]}<span>${label}</span>${count ? `<span class="nav-badge">${count}</span>` : ""}</a>`;
+    }).join("")}</nav>
     <dialog id="admin-dialog" class="sheet"></dialog>`;
+
+  app.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    Demo.setTheme(Demo.theme() === "dark" ? "light" : "dark");
+    render();
+  });
   if (view === "khata" && !id) byId("client-search").addEventListener("input", (event) => {
     clientQuery = event.target.value;
     byId("client-results").innerHTML = clientRows(groupByClient(Demo.load()), clientQuery);
@@ -589,8 +680,8 @@ function messageDialog(record, repair = false) {
   const repairText = (romanUrdu) => {
     if (record.status !== "Ready") return `Assalam o Alaikum ${record.client.name}, Ehsan Printers here. Update for ${record.model} (${record.id}): ${record.status}.`;
     const pending = money(Math.max(0, record.estimate - record.advance));
-    return romanUrdu ? `Assalam o Alaikum ${record.client.name}, aap ka ${record.model} tayyar hai.\nBaqaya: ${pending}. Shop timing: ${shop.hours || "dukaan se tasdeeq karein"}.` :
-      `Assalam o Alaikum ${record.client.name}, your ${record.model} is ready.\nPending balance: ${pending}. Shop hours: ${shop.hours || "please confirm with the shop"}.`;
+    return romanUrdu ? `Assalam o Alaikum ${record.client.name}, aap ka ${record.model} tayyar hai.\nBaqaya: ${pending}. Shop timing: ${shop.hours}.` :
+      `Assalam o Alaikum ${record.client.name}, your ${record.model} is ready.\nPending balance: ${pending}. Shop hours: ${shop.hours}.`;
   };
   const text = repair ? repairText : rentalText;
   const ur = Demo.lang() === "ur";

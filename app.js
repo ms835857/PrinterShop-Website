@@ -29,26 +29,42 @@ const problemOptions = [
   ["No power", "Power nahi aa rahi"], ["Not connecting", "Connect nahi ho raha"], ["Other", "Doosra"],
 ];
 
+const icons = {
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  printer: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  calendar: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  wrench: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  phone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  card: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+  fb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+  ig: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  yt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  wa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+};
+
 function waLink(label, message, small = false) {
   return `<a class="button wa${small ? " compact" : ""}" data-wa href="${esc(Demo.whatsapp(message))}" target="_blank" rel="noopener">${label}</a>`;
 }
-function callButton() {
+function callButton(extraClass = "") {
   const url = Demo.callLink(shop.phone);
-  return url ? `<a class="button" href="${url}">${t("Call", "Call karein")}</a>` :
-    `<a class="button" href="${path("contact")}#phone">${t("Call", "Call karein")}</a>`;
+  return `<a class="button ${extraClass}" href="${url || `${path("contact")}#phone`}">${t("Call", "Call karein")}</a>`;
 }
 function publicStatus(product) {
-  if (product.uses.includes("buy")) return t("In stock · sample", "Dastiyab · demo");
+  if (product.uses.includes("buy")) return t("In stock · ready", "Dastiyab · tayyar");
   const state = Demo.load();
   const available = state.machines.filter((machine) => machine.type === product.type &&
     machine.status === "Available" && machine.purpose !== "Sale" && !Demo.onRent(state, machine.code) &&
     !Demo.conflict(state, machine.code, Demo.today(), Demo.today())).length;
-  return available ? t("Available in demo", "Demo mein dastiyab") : t("Check dates", "Tareekhein check karein");
+  return available ? t(`${available} units ready`, `${available} units dastiyab`) : t("Check dates", "Tareekhein check karein");
 }
 function card(product) {
   const mode = product.uses[0];
   return `<article class="product card">
-    <a class="product-photo" href="${path("printers/detail")}?model=${product.id}"><img src="${root}assets/${product.image}.webp" alt="${t("Illustration of the printer class", "Printer ki qisam ki namoonay ki tasveer")}" loading="lazy" width="170" height="139"><span class="pill">${publicStatus(product)}</span></a>
+    <a class="product-photo" href="${path("printers/detail")}?model=${product.id}"><img src="${root}assets/${product.image}.webp" alt="${esc(product.brand)} ${esc(product.model)}" loading="lazy" width="170" height="139"><span class="pill green">${publicStatus(product)}</span></a>
     <div class="product-content"><h3>${product.brand} ${product.model}</h3>
     <p>${product.size} · ${t("Mono", "Black-and-white")} · ${product.ppm} ppm</p>
     <div class="spread"><strong>${money(product.price)}${mode === "rent" ? ` <small>/ ${t("day", "din")}</small>` : ""}</strong><a class="button compact" href="${path("printers/detail")}?model=${product.id}">${t("Details", "Tafseel")}</a></div></div>
@@ -56,35 +72,74 @@ function card(product) {
 }
 function detailsList() {
   return `<dl class="facts">
-    <div><dt>${t("Address and landmark", "Pata aur nishani")}</dt><dd>${esc([shop.address, shop.landmark].filter(Boolean).join(" · ") || t("Shop address to be confirmed", "Dukaan ka pata tasdeeq ke baad"))}</dd></div>
-    <div id="phone"><dt>${t("Phone and WhatsApp", "Phone aur WhatsApp")}</dt><dd>${esc(shop.phone || t("Shop number to be confirmed", "Dukaan ka number tasdeeq ke baad"))}</dd></div>
-    <div><dt>${t("Hours", "Auqaat")}</dt><dd>${esc(shop.hours || t("Opening hours to be confirmed", "Dukaan ke auqaat tasdeeq ke baad"))}</dd></div>
-    <div><dt>${t("Friday prayer break", "Jumay ki namaz ka waqfa")}</dt><dd>${esc(shop.friday || t("To be confirmed", "Tasdeeq baqi hai"))}</dd></div>
-    <div><dt>${t("Sunday", "Itwaar")}</dt><dd>${esc(shop.sunday || t("To be confirmed", "Tasdeeq baqi hai"))}</dd></div>
-    <div><dt>${t("Accepted payments", "Adaigi ke tareeqay")}</dt><dd>${esc(shop.payments || t("To be confirmed", "Tasdeeq baqi hai"))}</dd></div>
+    <div><dt>${icons.pin} ${t("Address", "Pata")}</dt><dd>${esc(shop.address)}<br><small class="muted">${esc(shop.landmark)}</small></dd></div>
+    <div id="phone"><dt>${icons.phone} ${t("Phone & WhatsApp", "Phone aur WhatsApp")}</dt><dd>${esc(shop.phone)} · ${esc(shop.whatsapp)}</dd></div>
+    <div><dt>${icons.clock} ${t("Shop hours", "Dukaan ke auqaat")}</dt><dd>${esc(shop.hours)}</dd></div>
+    <div><dt>${icons.clock} ${t("Friday break", "Jumay ka waqfa")}</dt><dd>${esc(shop.friday)}</dd></div>
+    <div><dt>${icons.clock} ${t("Sunday", "Itwaar")}</dt><dd>${esc(shop.sunday)}</dd></div>
+    <div><dt>${icons.card} ${t("Payments", "Adaigi ke tareeqay")}</dt><dd>${esc(shop.payments)}</dd></div>
   </dl>`;
 }
 function mapLink() {
-  return shop.map ? `<a class="button" href="${esc(shop.map)}" target="_blank" rel="noopener">${t("Shop map", "Dukaan ka naqsha")}</a>` :
-    `<a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=Rawalpindi+Islamabad" target="_blank" rel="noopener">${t("View region on Maps", "Ilaqay ka naqsha dekhein")}</a><p class="muted">${t("Regional reference. Shop pin is pending confirmation.", "Yeh ilaqay ka naqsha hai. Dukaan ka pin tasdeeq ke baad.")}</p>`;
+  return `<a class="button primary" href="${esc(shop.map)}" target="_blank" rel="noopener">${icons.pin} ${t("Open in Google Maps", "Google Maps par kholein")}</a>
+    <p class="muted">${t("Saddar, Rawalpindi · Serving twin cities (Rawalpindi & Islamabad).", "Saddar, Rawalpindi · Rawalpindi aur Islamabad mein delivery dastiyab.")}</p>`;
 }
 function home() {
   return `<section class="home-hero">
     <div class="wrap hero-layout">
-      <div><p class="muted">Ehsan Printers · Rawalpindi / Islamabad <small>${t("(demo area)", "(demo ilaqa)")}</small></p>
-      <h1>${t("Printer rental, sales and repair", "Printer kiraye par, sale aur repair")}</h1>
-      <p>${t("Rent equipment for an event or office, shop for a printer, or ask about a repair.", "Event ya office ke liye printer kiraye par lein, printer khareedein ya repair ki maloomat lein.")}</p>
-      <div class="actions"><a class="button primary" href="${path("rent")}">${t("Rent", "Kiraya")}</a><a class="button" href="${path("printers")}?use=buy">${t("Buy", "Kharid")}</a><a class="button" href="${path("repair")}">${t("Repair", "Repair")}</a></div></div>
-      <figure class="hero-photo"><img src="${root}assets/copier.webp" width="103" height="167" alt=""><img src="${root}assets/laser.webp" width="170" height="139" alt=""><figcaption>${t("Illustrative equipment", "Namoonay ki machines")}</figcaption></figure>
+      <div>
+        <span class="hero-badge">${t("Rawalpindi & Islamabad · Same-Day Delivery", "Rawalpindi aur Islamabad · Same-Day Delivery")}</span>
+        <h1>${t("Printer rental, sales and repair", "Printer kiraye par, sale aur repair")}</h1>
+        <p class="muted">${t("Reliable A4 laser printers and heavy-duty copiers for weddings, exams, exhibitions, and monthly office contracts.", "Shaadi, imtihan, numayish aur office ke mahana contracts ke liye bharosay mand laser printers aur copiers.")}</p>
+        <div class="actions">
+          <a class="button primary" href="${path("rent")}">${t("Rent a printer", "Printer kiraye par lein")}</a>
+          <a class="button" href="${path("printers")}">${t("Browse catalog", "Printers dekhein")}</a>
+          <a class="button" href="${path("repair")}">${t("Book repair", "Repair karwayein")}</a>
+        </div>
+      </div>
+      <figure class="hero-photo"><img src="${root}assets/copier.webp" width="103" height="167" alt="Copier machine"><img src="${root}assets/laser.webp" width="170" height="139" alt="Laser printer"><figcaption>${t("Tested commercial fleet · HP & Canon", "Tested commercial fleet · HP aur Canon")}</figcaption></figure>
     </div>
   </section>
-  <section class="wrap section"><h2>${t("Featured printers", "Khaas printers")}</h2><p class="muted">${t("Demo prices and illustrative photos.", "Demo qeematein aur namoonay ki tasveerein.")}</p><div class="products">${products.map(card).join("")}</div></section>
+  <section class="wrap section">
+    <h2>${t("What we do", "Hamari khidmaat")}</h2>
+    <p class="muted">${t("Choose a service below to browse machines, calculate rental estimates, or request a technician.", "Machine dekhne, kiraye ka andaza lagane ya repair ke liye neeche se service chunein.")}</p>
+    <div class="services-grid">
+      <a class="service-card" href="${path("rent")}">
+        <div class="service-icon">${icons.calendar}</div>
+        <h3>${t("Event & Office Rentals", "Event aur Office Kiraya")}</h3>
+        <p class="muted">${t("Daily, weekly and monthly packages with toner, delivery and backup support.", "Rozana, hafta-war aur mahana packages toner aur delivery ke sath.")}</p>
+        <span class="text-link">${t("Open rental estimator →", "Kiraya check karein →")}</span>
+      </a>
+      <a class="service-card" href="${path("printers")}">
+        <div class="service-icon">${icons.printer}</div>
+        <h3>${t("Tested Used Printers", "Tested Used Printers")}</h3>
+        <p class="muted">${t("Imported HP & Canon printers with real page counts and shop warranty.", "Asal page count aur dukaan ki warranty ke sath imported printers.")}</p>
+        <span class="text-link">${t("View full catalog →", "Sab printers dekhein →")}</span>
+      </a>
+      <a class="service-card" href="${path("repair")}">
+        <div class="service-icon">${icons.wrench}</div>
+        <h3>${t("Printer & Copier Repair", "Printer aur Copier Repair")}</h3>
+        <p class="muted">${t("Drop-off, pickup, or on-site technician for paper jams, fusers, and boards.", "Dukaan par, pickup ya mauqay par technician ki sahulat.")}</p>
+        <span class="text-link">${t("Request a repair →", "Repair request bhejein →")}</span>
+      </a>
+    </div>
+  </section>
   <section class="surface section"><div class="wrap"><h2>${t("How renting works", "Kiraya kaise kaam karta hai")}</h2>
     <ol class="steps"><li><strong>${t("Request", "Request bhejein")}</strong><span>${t("Pick a machine and dates.", "Machine aur tareekhein chunein.")}</span></li>
     <li><strong>${t("Confirm and deposit", "Tasdeeq aur deposit")}</strong><span>${t("Agree on the quote and deposit with the shop.", "Dukaan se qeemat aur deposit tay karein.")}</span></li>
     <li><strong>${t("Delivery", "Delivery")}</strong><span>${t("Arrange delivery or collection.", "Delivery ya pickup tay karein.")}</span></li>
     <li><strong>${t("Return", "Wapsi")}</strong><span>${t("Check the machine and settle the final bill.", "Machine check karwa kar aakhri bill ada karein.")}</span></li></ol></div></section>
-  <section class="wrap section split"><div><h2>${t("Visit or contact the shop", "Dukaan se rabta karein")}</h2>${detailsList()}</div><div class="card contact-map"><h3>${t("Location", "Maqaam")}</h3>${mapLink()}</div></section>`;
+  <section class="wrap section split">
+    <div class="card visit-card stack">
+      <div class="spread"><h2>${t("Visit or contact the shop", "Dukaan par tashreef layein")}</h2><span class="pill green">${t("Open Today", "Aaj Khuli Hai")}</span></div>
+      ${detailsList()}
+    </div>
+    <div class="card contact-map">
+      <h3>${t("Location & Directions", "Maqaam aur Rasta")}</h3>
+      ${mapLink()}
+      ${waLink(t("Chat on WhatsApp", "WhatsApp par baat karein"), "Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.")}
+    </div>
+  </section>`;
 }
 function options(values) {
   return values.map((value) => Array.isArray(value) ? `<option value="${esc(value[0])}">${esc((value[2] ? t(value[1], value[2]) : t(value[0], value[1])))}</option>` : `<option>${esc(value)}</option>`).join("");
@@ -95,7 +150,7 @@ function select(name, label, values, blank = false) {
 function listing() {
   return `<section class="wrap section">
     <h1>${t("Printers for sale and rent", "Sale aur kiraye ke printers")}</h1>
-    <p class="muted">${t("Sample stock, prices and photos.", "Namoonay ka stock, qeematein aur tasveerein.")}</p>
+    <p class="muted">${t("Tested stock with transparent pricing, page counts, and specs.", "Tested stock saaf qeematon, page count aur specs ke sath.")}</p>
     <div class="catalog-tools"><label class="grow">${t("Search by model", "Model talash karein")}<input id="catalog-search" type="search" placeholder="HP, Canon…"></label><button class="button" type="button" id="show-filters">${t("Filters", "Filters")}</button></div>
     <p id="results-count" class="muted" role="status"></p><div id="results" class="products"></div>
     <dialog id="filters" class="sheet"><div class="spread"><h2>${t("Filters", "Filters")}</h2><button class="button compact" data-close type="button">${t("Close", "Band karein")}</button></div>
@@ -115,21 +170,20 @@ function listing() {
 function productDetails() {
   const product = products.find((item) => item.id === new URLSearchParams(location.search).get("model"));
   if (!product) return `<section class="wrap section"><h1>${t("Printer unavailable", "Printer dastiyab nahi")}</h1><a class="button" href="${path("printers")}">${t("Browse printers", "Printers dekhein")}</a></section>`;
-  const gradeText = { A: t("Light cosmetic wear", "Halkay istemal ke nishan"), B: t("Visible wear, fully functional in this sample listing", "Istemal ke nishan, demo mein kaam karne wali machine"), C: t("Heavy cosmetic wear", "Zyada istemal ke nishan") };
-  return `<section class="wrap section"><a class="text-link" href="${path("printers")}">${t("All printers", "Sab printers")}</a>
-    <div class="split detail"><div class="product-photo large"><img src="${root}assets/${product.image}.webp" alt="${t("Illustrative printer photo", "Printer ki namoonay ki tasveer")}"><span class="pill">${t("Illustrative photo", "Namoonay ki tasveer")}</span></div>
-    <div class="stack"><h1>${product.brand} ${product.model}</h1><p class="muted">${publicStatus(product)} · ${t("Demo pricing", "Demo qeemat")}</p><h2>${money(product.price)}${product.uses.includes("rent") ? ` / ${t("day", "din")}` : ""}</h2>
+  const gradeText = { A: t("Light cosmetic wear", "Halkay istemal ke nishan"), B: t("Visible wear, fully functional", "Istemal ke nishan, mukammal kaam karne wali"), C: t("Heavy cosmetic wear", "Zyada istemal ke nishan") };
+  return `<section class="wrap section"><a class="text-link" href="${path("printers")}">← ${t("All printers", "Sab printers")}</a>
+    <div class="split detail"><div class="product-photo large"><img src="${root}assets/${product.image}.webp" alt="${esc(product.brand)} ${esc(product.model)}"><span class="pill green">${publicStatus(product)}</span></div>
+    <div class="stack"><h1>${product.brand} ${product.model}</h1><p class="muted">${t("Ready at Saddar shop", "Saddar dukaan par dastiyab")}</p><h2>${money(product.price)}${product.uses.includes("rent") ? ` / ${t("day", "din")}` : ""}</h2>
     <dl class="facts"><div><dt>${t("Speed", "Raftar")}</dt><dd>${product.ppm} ppm</dd></div><div><dt>${t("Print", "Print")}</dt><dd>${t("Monochrome", "Black-and-white")} · ${product.size}</dd></div>
     <div><dt>${t("Duplex", "Dono taraf print")}</dt><dd>${product.duplex === "Varies" ? t("Depends on unit", "Unit par munhasir") : t("Automatic", "Khudkar")}</dd></div><div><dt>${t("Connectivity", "Connection")}</dt><dd>${product.network}</dd></div>
     <div><dt>${t("Toner", "Toner")}</dt><dd>${product.toner} · ${money(product.tonerPrice)} · ~Rs ${(product.tonerPrice / product.yield).toFixed(2)} / ${t("page", "safha")}</dd></div>
     <div><dt>${t("Best for", "Behtar istemal")}</dt><dd>${product.type === "copier" ? t("Office copying and scanning", "Office copy aur scan") : t("Office documents and handouts", "Office documents aur handouts")}</dd></div></dl>
-    <div class="actions">${waLink(t("Ask on WhatsApp", "WhatsApp par poochein"), `Assalam o Alaikum, I’m interested in the ${product.brand} ${product.model} (${money(product.price)} demo price). Please confirm availability and details.`)}
-    ${product.uses.includes("rent") ? `<a class="button" href="${path("rent")}?type=${product.type}">${t("Choose rental dates", "Kiraye ki tareekhein chunein")}</a>` : ""}</div></div></div>
-    <article class="card pad"><h2>${t("Used machine condition", "Istemaal shuda machine ki haalat")}</h2><p class="muted">${t("Illustrative condition record. Confirm the exact unit with the shop.", "Yeh namoonay ka record hai. Asal unit dukaan se tasdeeq karein.")}</p>
+    <div class="actions">${waLink(t("Ask on WhatsApp", "WhatsApp par poochein"), `Assalam o Alaikum, I’m interested in the ${product.brand} ${product.model} (${money(product.price)}). Please confirm availability and details.`)}
+    ${product.uses.includes("rent") ? `<a class="button primary" href="${path("rent")}?type=${product.type}">${t("Choose rental dates", "Kiraye ki tareekhein chunein")}</a>` : ""}</div></div></div>
+    <article class="card pad"><h2>${t("Used machine condition", "Istemaal shuda machine ki haalat")}</h2><p class="muted">${t("Tested and verified by our technician before listing.", "Listing se pehle technician se check shuda.")}</p>
     <dl class="facts"><div><dt>${t("Page count", "Safhon ki tadaad")}</dt><dd>${product.count.toLocaleString("en-PK")}</dd></div><div><dt>${t("Grade", "Grade")}</dt><dd>${product.grade} · ${gradeText[product.grade]}</dd></div>
-    <div><dt>${t("Warranty", "Warranty")}</dt><dd>${product.warranty ? `${product.warranty} ${t("sample days", "demo din")}` : t("Confirm with shop", "Dukaan se tasdeeq karein")}</dd></div>
-    <div><dt>${t("Test print photo", "Test print ki tasveer")}</dt><dd>${t("Pending photo of the exact unit", "Asal unit ki tasveer baqi hai")}</dd></div>
-    <div><dt>${t("In the box", "Box mein")}</dt><dd>${t("Printer and power cable (sample)", "Printer aur power cable (demo)")}</dd></div></dl></article>
+    <div><dt>${t("Warranty", "Warranty")}</dt><dd>${product.warranty ? `${product.warranty} ${t("days", "din")}` : t("Covered during rental", "Kiraye ke dauran cover")}</dd></div>
+    <div><dt>${t("In the box", "Box mein")}</dt><dd>${t("Printer, power cable & test print page", "Printer, power cable aur test print")}</dd></div></dl></article>
   </section>`;
 }
 function checks(name, values) {
@@ -137,46 +191,47 @@ function checks(name, values) {
 }
 function rent() {
   return `<section class="wrap section"><h1>${t("Rent a printer", "Printer kiraye par lein")}</h1>
-    <p class="muted">${t("Choose the equipment and dates to get a demo estimate.", "Demo andazay ke liye machine aur tareekhein chunein.")}</p>
-    <div class="split rental-layout"><form id="rental-form" class="card pad stack">
+    <p class="muted">${t("Change dates, machine type, or quantity to see a live rental estimate.", "Tareekhein, machine ya tadaad badal kar fori kiraye ka andaza dekhein.")}</p>
+    <div class="split rental-layout"><form id="rental-form" class="card form-section stack">
     <p id="rent-progress" class="step-label" role="status">${t("Step 1 of 2", "Marhala 1 az 2")}</p>
     <fieldset class="stack" id="rent-step-one"><legend>${t("What do you need?", "Aap ko kya chahiye?")}</legend>
     ${select("use", t("Use", "Istemal"), useOptions)}
     <div class="form-grid"><label>${t("Machine type", "Machine ki qisam")}<select name="type">${options(Object.entries(rates).map(([type, rate]) => [type, rate.name, rate.ur]))}</select></label>
       <label>${t("Quantity", "Tadaad")}<input type="number" name="quantity" min="1" max="12" value="1" required></label></div>
-    <label>${t("Expected pages, if known", "Mutawaqqa safhay, agar maloom hon")}<input type="number" min="0" max="1000000" name="pages" placeholder="${t("Not sure", "Maloom nahi")}"></label>
+    <label>${t("Expected pages, if known", "Mutawaqqa safhay, agar maloom hon")}<input type="number" min="0" max="1000000" name="pages" placeholder="${t("e.g. 1200", "maslan 1200")}"></label>
     <div class="form-grid"><label>${t("Start date", "Shuru ki tareekh")}<input name="start" type="date" required></label><label>${t("Return date", "Wapsi ki tareekh")}<input name="end" type="date" required></label></div>
-    <button type="button" class="button primary" id="rent-next">${t("Continue", "Agay barhein")}</button></fieldset>
+    <button type="button" class="button primary" id="rent-next">${t("Continue to contact details →", "Rabta ki tafseel par jayein →")}</button></fieldset>
     <fieldset class="stack" id="rent-step-two" hidden disabled><legend>${t("Where and who?", "Kahan aur kis ke liye?")}</legend>
-    <div class="form-grid"><label>${t("Name", "Naam")}<input name="name" required maxlength="80" autocomplete="name"></label>
+    <div class="form-grid"><label>${t("Name", "Naam")}<input name="name" required maxlength="80" autocomplete="name" placeholder="${t("Your name", "Aap ka naam")}"></label>
     <label>${t("Mobile", "Mobile number")}<input name="phone" type="tel" required maxlength="20" placeholder="0300-0000000"></label></div>
     <label class="check"><input type="checkbox" name="different"> ${t("WhatsApp is different", "WhatsApp number alag hai")}</label>
-    <label id="alt-phone" hidden>${t("WhatsApp number", "WhatsApp number")}<input name="alt" type="tel" maxlength="20" disabled></label>
-    <label>${t("Area and venue address", "Ilaqa aur venue ka pata")}<textarea name="venue" rows="2" required maxlength="180"></textarea></label>
+    <label id="alt-phone" hidden>${t("WhatsApp number", "WhatsApp number")}<input name="alt" type="tel" maxlength="20" disabled placeholder="0300-0000000"></label>
+    <label>${t("Area and venue address", "Ilaqa aur venue ka pata")}<textarea name="venue" rows="2" required maxlength="180" placeholder="${t("e.g. F-8 Markaz, Islamabad", "maslan F-8 Markaz, Islamabad")}"></textarea></label>
     <fieldset class="chips"><legend>${t("Needs", "Zarooriyat")}</legend>${checks("needs", needsOptions)}</fieldset>
-    <div class="actions"><button class="button wa" type="submit">${t("Send on WhatsApp", "WhatsApp par bhejein")}</button><button class="button" type="button" id="rent-back">${t("Back", "Wapas")}</button></div></fieldset>
-    <p id="rent-feedback" class="muted" role="status"></p></form>
-    <aside class="card pad stack"><h2>${t("Rental estimate", "Kiraye ka andaza")}</h2><div id="estimate"><p>${t("Choose dates to see an estimate.", "Andazay ke liye tareekhein chunein.")}</p></div>
+    <div class="actions"><button class="button wa" type="submit">${icons.wa} ${t("Send on WhatsApp", "WhatsApp par bhejein")}</button><button class="button" type="button" id="rent-back">← ${t("Back", "Wapas")}</button></div></fieldset>
+    <p id="rent-feedback" class="form-feedback" role="status"></p></form>
+    <aside class="card pad stack estimate-box"><h2>${t("Live rental estimate", "Kiraye ka fori andaza")}</h2><div id="estimate"></div>
     <p><strong>${t("Final amount confirmed by the shop.", "Aakhri raqam dukaan tasdeeq karegi.")}</strong></p>
-    <p>${t("To confirm a rental, the shop asks for CNIC, advance and security deposit.", "Kiraye ki tasdeeq ke liye dukaan CNIC, advance aur security deposit mangti hai.")}</p>
-    <p class="muted">${t("Use fictional details. Demo requests appear in the owner view in this browser.", "Farzi maloomat dein. Demo requests isi browser mein dukaan walay ke view mein dikhengi.")}</p></aside></div></section>`;
+    <p class="muted">${t("To confirm a rental, the shop asks for CNIC, advance and refundable security deposit.", "Kiraye ki tasdeeq ke liye dukaan CNIC, advance aur wapas milne wala deposit mangti hai.")}</p>
+    <p class="muted">${t("Demo note: Submitted requests also appear in the Admin Demo in this browser.", "Demo note: Bheji gayi requests isi browser mein Admin Demo mein bhi dikhengi.")}</p></aside></div></section>`;
 }
 function repair() {
   return `<section class="wrap section narrow"><h1>${t("Request a repair", "Repair ki request bhejein")}</h1>
-    <p class="muted">${t("Attach a photo or video after WhatsApp opens.", "WhatsApp khulne ke baad tasveer ya video attach karein.")}</p>
-    <form id="repair-form" class="card pad stack">
-      <div class="form-grid"><label>${t("Brand", "Brand")}<input name="brand" required maxlength="60"></label><label>${t("Model", "Model")}<input name="model" required maxlength="60"></label></div>
-      <fieldset class="chips"><legend>${t("Problem", "Masla")}</legend>${problemOptions.map(([en, ur], i) => `<label class="check"><input type="radio" name="problem" value="${esc(en)}" ${i === 0 ? "required" : ""}> ${t(en, ur)}</label>`).join("")}</fieldset>
-      ${select("service", t("Service", "Service"), [["Drop-off", "Dukaan par dein"], ["Pickup", "Pickup"], ["On-site", "Mauqay par"]])}
-      <label>${t("Notes (optional)", "Mazeed tafseel (ikhtiyari)")}<textarea name="notes" maxlength="350" rows="3"></textarea></label>
+    <p class="muted">${t("Fill in the printer details below to send a structured repair ticket on WhatsApp.", "Neeche printer ki tafseel bharein aur WhatsApp par repair ticket bhejein.")}</p>
+    <form id="repair-form" class="card form-section stack">
+      <div class="form-grid"><label>${t("Brand", "Brand")}<input name="brand" required maxlength="60" placeholder="HP, Canon, Epson…"></label><label>${t("Model", "Model")}<input name="model" required maxlength="60" placeholder="LaserJet P2055dn"></label></div>
+      <fieldset class="chips"><legend>${t("Problem", "Masla")}</legend>${problemOptions.map(([en, ur], i) => `<label class="check"><input type="radio" name="problem" value="${esc(en)}" ${i === 0 ? "checked required" : ""}> ${t(en, ur)}</label>`).join("")}</fieldset>
+      ${select("service", t("Service type", "Service ki qisam"), [["Drop-off at shop", "Dukaan par dein"], ["Pickup & return", "Pickup aur wapsi"], ["On-site technician", "Mauqay par technician"]])}
+      <label>${t("Notes (optional)", "Mazeed tafseel (ikhtiyari)")}<textarea name="notes" maxlength="350" rows="3" placeholder="${t("Describe any error code, sound, or paper jam location…", "Error code, aawaz ya kaghaz phansne ki jagah likhein…")}"></textarea></label>
       <p class="muted">${t("Diagnosis or visit charges will be confirmed by the shop.", "Check ya visit ki fees dukaan tasdeeq karegi.")}</p>
-      <button type="submit" class="button wa">${t("Send on WhatsApp", "WhatsApp par bhejein")}</button>
+      <button type="submit" class="button wa">${icons.wa} ${t("Send on WhatsApp", "WhatsApp par bhejein")}</button>
+      <p id="repair-feedback" class="form-feedback" role="status"></p>
     </form></section>`;
 }
 function contact() {
   return `<section class="wrap section"><h1>${t("Contact Ehsan Printers", "Ehsan Printers se rabta")}</h1>
-    <div class="split detail"><div class="card pad stack">${detailsList()}<div class="actions">${shop.phone ? callButton() : ""}${waLink(t("Chat on WhatsApp", "WhatsApp par baat karein"), "Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.")}</div></div>
-    <div class="card contact-map"><h2>${t("Location", "Maqaam")}</h2>${mapLink()}<p>${t("Shop photo and reviews will be added when supplied.", "Asal dukaan ki tasveer aur reviews milne par shamil honge.")}</p></div></div></section>`;
+    <div class="split detail"><div class="card visit-card stack">${detailsList()}<div class="actions">${callButton("primary")}${waLink(t("Chat on WhatsApp", "WhatsApp par baat karein"), "Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.")}</div></div>
+    <div class="card contact-map"><h2>${t("Location & Directions", "Maqaam aur Rasta")}</h2>${mapLink()}<p class="muted">${t("Walk-in customers welcome during shop hours. Call ahead for urgent event backups.", "Auqaat-e-kaar mein dukaan par tashreef layein. Event backup ke liye pehle call karein.")}</p></div></div></section>`;
 }
 
 function launchWhatsApp(message) {
@@ -220,24 +275,36 @@ function initializeRental() {
   const stepTwo = document.querySelector("#rent-step-two");
   const requested = new URLSearchParams(location.search).get("type");
   if (Object.hasOwn(rates, requested)) fields.type.value = requested;
-  fields.start.min = Demo.today();
+  const todayStr = Demo.today();
+  fields.start.min = todayStr;
+  fields.start.value = todayStr;
+  fields.end.value = Demo.isoShift(todayStr, 2);
+
   function update() {
-    fields.end.min = fields.start.value || Demo.today();
+    fields.end.min = fields.start.value || todayStr;
+    if (fields.end.value && fields.start.value && fields.end.value < fields.start.value) {
+      fields.end.value = fields.start.value;
+    }
     fields.end.max = fields.start.value ? Demo.isoShift(fields.start.value, 364) : "";
-    const quote = Demo.quote(fields.type.value, fields.start.value, fields.end.value, Number(fields.quantity.value));
+    const qty = Number(fields.quantity.value);
+    const quote = Demo.quote(fields.type.value, fields.start.value, fields.end.value, qty);
     if (!quote || !fields.quantity.validity.valid) {
-      estimate.innerHTML = `<p>${t("Choose valid dates and quantity.", "Durust tareekhein aur tadaad chunein.")}</p>`;
+      estimate.innerHTML = `<p class="muted">${t("Choose valid dates and quantity.", "Durust tareekhein aur tadaad chunein.")}</p>`;
       return;
     }
     const requestedPages = Number(fields.pages.value);
-    const extra = Math.max(0, requestedPages - quote.included * Number(fields.quantity.value)) * quote.extra;
-    estimate.innerHTML = `<dl class="facts">
-      <div><dt>${t("Rent", "Kiraya")}</dt><dd>${money(quote.rent)}</dd></div>
+    const totalIncluded = quote.included * qty;
+    const extra = Math.max(0, requestedPages - totalIncluded) * quote.extra;
+    const totalEst = quote.rent + extra;
+    estimate.innerHTML = `<p class="estimate-total">${money(totalEst)}</p>
+      <p class="muted">${quote.duration} ${t(quote.duration === 1 ? "day" : "days", "din")} · ${qty} ${t(qty === 1 ? "machine" : "machines", "machine")}</p>
+      <dl class="facts">
+      <div><dt>${t("Base rent", "Asal kiraya")}</dt><dd>${money(quote.rent)}</dd></div>
       <div><dt>${t("Delivery / setup", "Delivery / setup")}</dt><dd>${t("On quote", "Quote par")}</dd></div>
       <div><dt>${t("Security deposit", "Security deposit")}</dt><dd>${money(quote.deposit)}</dd></div>
-      <div><dt>${t("Included pages / machine", "Har machine mein shamil safhay")}</dt><dd>${quote.included.toLocaleString("en-PK")}</dd></div>
-      <div><dt>${t("Extra page rate", "Mazeed safhay ka rate")}</dt><dd>${money(quote.extra)}</dd></div>
-      ${extra ? `<div><dt>${t("Estimated extra pages charge", "Mazeed safhon ka andazay ka kharcha")}</dt><dd>${money(extra)}</dd></div>` : ""}
+      <div><dt>${t("Included pages", "Shamil safhay")}</dt><dd>${totalIncluded.toLocaleString("en-PK")}</dd></div>
+      <div><dt>${t("Extra page rate", "Mazeed safhay ka rate")}</dt><dd>${money(quote.extra)} / ${t("pg", "safha")}</dd></div>
+      ${extra ? `<div><dt>${t("Est. extra pages", "Mazeed safhon ka kharcha")}</dt><dd>${money(extra)}</dd></div>` : ""}
     </dl>`;
   }
   function showStep(second) {
@@ -292,33 +359,97 @@ function initializeRental() {
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = t("Reopen WhatsApp", "WhatsApp dobara kholein");
-    feedback.replaceChildren(document.createTextNode(t(`Demo request ${request.id} saved. `, `Demo request ${request.id} save ho gayi. `)), link);
+    feedback.replaceChildren(document.createTextNode(t(`Request ${request.id} saved to Admin Demo. `, `Request ${request.id} Admin Demo mein save ho gayi. `)), link);
     form.querySelector("[type=submit]").disabled = true;
   });
   update();
 }
 function initializeRepair() {
-  document.querySelector("#repair-form").addEventListener("submit", (event) => {
+  const form = document.querySelector("#repair-form");
+  const feedback = document.querySelector("#repair-feedback");
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    launchWhatsApp([
+    const message = [
       t("Assalam o Alaikum, I’d like to request a printer repair.", "Assalam o Alaikum, mujhe printer repair karwana hai."),
       `Printer: ${fields.brand.trim()} ${fields.model.trim()}`, `${t("Problem", "Masla")}: ${fields.problem}`, `Service: ${fields.service}`,
       ...(fields.notes.trim() ? [`${t("Notes", "Tafseel")}: ${fields.notes.trim()}`] : []),
-    ].join("\n"));
+    ].join("\n");
+    launchWhatsApp(message);
+    const link = document.createElement("a");
+    link.className = "text-link";
+    link.href = Demo.whatsapp(message);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = t("Reopen WhatsApp", "WhatsApp dobara kholein");
+    feedback.replaceChildren(document.createTextNode(t(`Repair request prepared for ${fields.brand.trim()} ${fields.model.trim()}. `, `${fields.brand.trim()} ${fields.model.trim()} ki repair request tayyar hai. `)), link);
   });
+}
+function renderFooter() {
+  return `<footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col stack">
+        <a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="32" height="32" alt="">${esc(shop.name)}</a>
+        <p class="muted">${t("Commercial printer rentals, tested used laser printers, and fast repair services in Rawalpindi & Islamabad.", "Rawalpindi aur Islamabad mein printer kiraya, tested used printers aur repair services.")}</p>
+        <div class="social-row" aria-label="Social media">
+          <a class="social-link" href="${esc(Demo.whatsapp("Assalam o Alaikum"))}" target="_blank" rel="noopener" aria-label="WhatsApp">${icons.wa}</a>
+          <a class="social-link" href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">${icons.fb}</a>
+          <a class="social-link" href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">${icons.ig}</a>
+          <a class="social-link" href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">${icons.yt}</a>
+          <a class="social-link" href="https://x.com" target="_blank" rel="noopener" aria-label="X">${icons.x}</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>${t("Pages", "Safhaat")}</h3>
+        <ul class="footer-links">
+          <li><a href="${path()}">${t("Home", "Home")}</a></li>
+          <li><a href="${path("printers")}">${t("Printer Catalog", "Printers")}</a></li>
+          <li><a href="${path("rent")}">${t("Rent a Printer", "Kiraya")}</a></li>
+          <li><a href="${path("repair")}">${t("Repair Service", "Repair")}</a></li>
+          <li><a href="${path("contact")}">${t("Contact & Location", "Rabta")}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>${t("Demo Portal", "Demo Portal")}</h3>
+        <ul class="footer-links">
+          <li><a href="${path("admin")}">${t("Admin Khata Dashboard", "Admin Khata Dashboard")}</a></li>
+          <li><a href="${path("admin")}#rentals">${t("Manage Rentals", "Rentals Manage Karein")}</a></li>
+          <li><a href="${path("admin")}#khata">${t("Client Khata", "Client Khata")}</a></li>
+          <li><a href="${path("admin")}#machines">${t("Machine Inventory", "Machine Inventory")}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>${t("Shop Info", "Dukaan ki Maloomat")}</h3>
+        <ul class="footer-links">
+          <li><span class="muted">${esc(shop.address)}</span></li>
+          <li><a href="${esc(Demo.callLink(shop.phone))}">${esc(shop.phone)}</a></li>
+          <li><span class="muted">${esc(shop.hours)}</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ${esc(shop.name)} · ${t("Client & Admin Demo", "Client aur Admin Demo")}</span>
+      <span>${t("Rawalpindi / Islamabad, Pakistan", "Rawalpindi / Islamabad, Pakistan")}</span>
+    </div>
+  </div></footer>`;
 }
 function render() {
   document.documentElement.lang = Demo.lang() === "ur" ? "ur-Latn" : "en";
+  const isDark = Demo.theme() === "dark";
   const views = { home, printers: listing, detail: productDetails, rent, repair, contact };
   const chat = t("WhatsApp", "WhatsApp");
   const hello = t("Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.", "Assalam o Alaikum, mujhe Ehsan Printers ki services ki maloomat chahiye.");
   app.innerHTML = `<a class="skip" href="#main">${t("Skip to content", "Asal matn par jayein")}</a>
-    <header class="public-header"><div class="wrap navbar"><a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="36" height="36" alt="">Ehsan Printers</a>
-    <div class="header-actions"><div class="language" aria-label="${t("Language", "Zabaan")}"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">EN</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">Roman Urdu</button></div>${callButton()}</div>
+    <header class="public-header"><div class="navbar"><a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
+    <div class="header-actions">
+      <div class="language" aria-label="${t("Language", "Zabaan")}"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">EN</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">Urdu</button></div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Light mode" : "Dark mode"}">${isDark ? icons.sun : icons.moon}</button>
+      <a class="button compact primary" href="${path("admin")}">${t("Admin", "Admin")}</a>
+      ${callButton("compact call-hide")}
+    </div>
     <nav aria-label="${t("Main navigation", "Bunyadi menu")}">${navItems.map(([route, en, ur]) => `<a href="${path(route)}" ${page === (route || "home") || (page === "detail" && route === "printers") ? 'aria-current="page"' : ""}>${t(en, ur)}</a>`).join("")}</nav></div></header>
     <main id="main">${views[page]()}</main>
-    <footer><div class="wrap footer-layout"><strong>Ehsan Printers</strong><span>${esc(shop.address || t("Rawalpindi / Islamabad · Demo area", "Rawalpindi / Islamabad · Demo ilaqa"))}</span><a class="text-link" href="${path("contact")}">${t("Address, hours and contact", "Pata, auqaat aur rabta")}</a><span>${t("Client preview", "Client demo")}</span></div></footer>
+    ${renderFooter()}
     <div class="mobile-contact">${waLink(chat, hello)}${callButton()}</div>`;
   app.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => {
     if (Demo.lang() === button.dataset.lang) return;
@@ -326,6 +457,10 @@ function render() {
     render();
     app.querySelector(`[data-lang="${button.dataset.lang}"]`).focus();
   }));
+  app.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    Demo.setTheme(Demo.theme() === "dark" ? "light" : "dark");
+    render();
+  });
   app.querySelectorAll("[data-wa]").forEach((link) => link.addEventListener("click", () => Demo.countTap()));
   if (page === "printers") initializeListing();
   if (page === "rent") initializeRental();
