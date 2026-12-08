@@ -4,6 +4,12 @@ const Demo = (() => {
   const key = "ehsan-printers-demo-v3";
   const languageKey = "ehsan-printers-language";
   const themeKey = "ehsan-printers-theme";
+  const paletteKey = "ehsan-printers-palette";
+  const palettes = [
+    { id: "artisan", label: "Artisan Press" },
+    { id: "toner", label: "Toner & Brass" },
+    { id: "cmyk", label: "CMYK Studio" },
+  ];
 
   const shop = {
     name: "Ehsan Printers",
@@ -39,20 +45,38 @@ const Demo = (() => {
   function theme() {
     const stored = localStorage.getItem(themeKey);
     if (stored === "dark" || stored === "light") return stored;
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return "light";
   }
 
-  function applyTheme(value = theme()) {
+  function palette() {
+    const stored = localStorage.getItem(paletteKey);
+    return palettes.some((p) => p.id === stored) ? stored : "artisan";
+  }
+
+  function applyTheme(value = theme(), pal = palette()) {
     const next = value === "dark" ? "dark" : "light";
+    const nextPal = palettes.some((p) => p.id === pal) ? pal : "artisan";
     document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.palette = nextPal;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#0b1120" : "#f8fafc");
+    const bgMap = {
+      artisan: { light: "#f6f2ea", dark: "#141210" },
+      toner: { light: "#f3f4ef", dark: "#0d1310" },
+      cmyk: { light: "#f2f0f4", dark: "#110e16" },
+    };
+    if (meta) meta.setAttribute("content", bgMap[nextPal][next]);
     return next;
   }
 
   function setTheme(value) {
     localStorage.setItem(themeKey, value);
-    return applyTheme(value);
+    return applyTheme(value, palette());
+  }
+
+  function setPalette(value) {
+    localStorage.setItem(paletteKey, value);
+    applyTheme(theme(), value);
+    return palette();
   }
 
   applyTheme();
@@ -317,5 +341,5 @@ const Demo = (() => {
       `Assalam o Alaikum ${name}, a reminder from ${shop.name}.\n${count} machine(s) are due back on ${end}.\nPending balance: ${due}.\nPlease confirm a pickup time. Thank you.`;
   }
 
-  return { shop, rates, modes, repairStatuses, money, escape, uid, today, date, isoShift, daysBetween, quote, entry, seed, load, save, change, countTap, normalize, whatsapp, callLink, lang, setLang, theme, setTheme, applyTheme, signed, balance, held, openItems, maintenance, onRent, conflict, searchKey, rentBalance, setSettlementStatus, rentalMessage, reminder, key };
+  return { shop, rates, modes, repairStatuses, palettes, money, escape, uid, today, date, isoShift, daysBetween, quote, entry, seed, load, save, change, countTap, normalize, whatsapp, callLink, lang, setLang, theme, setTheme, palette, setPalette, applyTheme, signed, balance, held, openItems, maintenance, onRent, conflict, searchKey, rentBalance, setSettlementStatus, rentalMessage, reminder, key };
 })();

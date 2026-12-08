@@ -85,19 +85,51 @@ function mapLink() {
     <p class="muted">${t("Saddar, Rawalpindi · Serving twin cities (Rawalpindi & Islamabad).", "Saddar, Rawalpindi · Rawalpindi aur Islamabad mein delivery dastiyab.")}</p>`;
 }
 function home() {
-  return `<section class="home-hero">
-    <div class="wrap hero-layout">
-      <div>
-        <span class="hero-badge">${t("Rawalpindi & Islamabad · Same-Day Delivery", "Rawalpindi aur Islamabad · Same-Day Delivery")}</span>
-        <h1>${t("Printer rental, sales and repair", "Printer kiraye par, sale aur repair")}</h1>
-        <p class="muted">${t("Reliable A4 laser printers and heavy-duty copiers for weddings, exams, exhibitions, and monthly office contracts.", "Shaadi, imtihan, numayish aur office ke mahana contracts ke liye bharosay mand laser printers aur copiers.")}</p>
-        <div class="actions">
-          <a class="button primary" href="${path("rent")}">${t("Rent a printer", "Printer kiraye par lein")}</a>
-          <a class="button" href="${path("printers")}">${t("Browse catalog", "Printers dekhein")}</a>
-          <a class="button" href="${path("repair")}">${t("Book repair", "Repair karwayein")}</a>
+  const slides = [
+    {
+      img: `${root}assets/slide-rental.jpg`,
+      pos: "center",
+      badge: t("Rawalpindi & Islamabad · Same-Day Delivery", "Rawalpindi aur Islamabad · Same-Day Delivery"),
+      title: t("Printer rental, sales and repair", "Printer kiraye par, sale aur repair"),
+      desc: t("Reliable A4 laser printers and heavy-duty copiers for weddings, exams, exhibitions, and monthly office contracts.", "Shaadi, imtihan, numayish aur office ke mahana contracts ke liye bharosay mand laser printers aur copiers."),
+      cta: `<a class="button primary" href="${path("rent")}">${t("Rent a printer", "Printer kiraye par lein")}</a><a class="button" href="${path("printers")}">${t("Browse catalog", "Printers dekhein")}</a>`,
+    },
+    {
+      img: `${root}assets/hero.webp`,
+      pos: "center",
+      badge: t("Tested Fleet · HP & Canon", "Tested Fleet · HP aur Canon"),
+      title: t("Tested used printers with warranty", "Warranty ke sath tested used printers"),
+      desc: t("Every machine is inspected with real page counts, fresh toner options, and transparent PKR pricing.", "Har machine asal page count, toner aur saaf qeematon ke sath check shuda hai."),
+      cta: `<a class="button primary" href="${path("printers")}">${t("View printer catalog", "Printers dekhein")}</a><a class="button" href="${path("rent")}">${t("Get rental quote", "Kiraya check karein")}</a>`,
+    },
+    {
+      img: `${root}assets/slide-rental.jpg`,
+      pos: "right center",
+      badge: t("Workshop & On-Site Technician", "Workshop aur On-Site Technician"),
+      title: t("Fast printer & copier repair", "Printer aur copier ki fori repair"),
+      desc: t("Paper jams, fuser replacement, drum units, and network setup — drop-off at Saddar or book an on-site visit.", "Paper jam, fuser, drum ya network masla — Saddar dukaan par layein ya technician bulayein."),
+      cta: `<a class="button primary" href="${path("repair")}">${t("Book a repair", "Repair request bhejein")}</a><a class="button" href="${path("contact")}">${t("Visit Saddar shop", "Dukaan ka pata")}</a>`,
+    },
+  ];
+  return `<section class="hero-carousel" aria-label="${t("Featured services", "Khaas khidmaat")}">
+    <div class="carousel-track">
+      ${slides.map((s, i) => `<article class="carousel-slide${i === 0 ? " is-active" : ""}" data-slide="${i}">
+        <img class="carousel-bg" src="${s.img}" style="object-position:${s.pos}" alt="${esc(s.title)}">
+        <div class="carousel-scrim"></div>
+        <div class="carousel-content">
+          <span class="carousel-badge">${s.badge}</span>
+          <h1>${s.title}</h1>
+          <p>${s.desc}</p>
+          <div class="actions">${s.cta}</div>
         </div>
-      </div>
-      <figure class="hero-photo"><img src="${root}assets/copier.webp" width="103" height="167" alt="Copier machine"><img src="${root}assets/laser.webp" width="170" height="139" alt="Laser printer"><figcaption>${t("Tested commercial fleet · HP & Canon", "Tested commercial fleet · HP aur Canon")}</figcaption></figure>
+      </article>`).join("")}
+    </div>
+    <div class="carousel-dots" role="tablist" aria-label="Slide controls">
+      ${slides.map((_, i) => `<button type="button" class="carousel-dot${i === 0 ? " is-active" : ""}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
+    </div>
+    <div class="carousel-nav">
+      <button type="button" class="carousel-arrow" id="carousel-prev" aria-label="Previous slide">‹</button>
+      <button type="button" class="carousel-arrow" id="carousel-next" aria-label="Next slide">›</button>
     </div>
   </section>
   <section class="wrap section">
@@ -385,6 +417,35 @@ function initializeRepair() {
     feedback.replaceChildren(document.createTextNode(t(`Repair request prepared for ${fields.brand.trim()} ${fields.model.trim()}. `, `${fields.brand.trim()} ${fields.model.trim()} ki repair request tayyar hai. `)), link);
   });
 }
+function initializeCarousel() {
+  const rootEl = document.querySelector(".hero-carousel");
+  if (!rootEl) return;
+  const slides = [...rootEl.querySelectorAll(".carousel-slide")];
+  const dots = [...rootEl.querySelectorAll(".carousel-dot")];
+  let index = 0;
+  let timer = null;
+
+  function show(next) {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === index));
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === index));
+  }
+  function start() {
+    stop();
+    timer = setInterval(() => show(index + 1), 5000);
+  }
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  rootEl.querySelector("#carousel-prev")?.addEventListener("click", () => { show(index - 1); start(); });
+  rootEl.querySelector("#carousel-next")?.addEventListener("click", () => { show(index + 1); start(); });
+  dots.forEach((d) => d.addEventListener("click", () => { show(Number(d.dataset.dot)); start(); }));
+  rootEl.addEventListener("mouseenter", stop);
+  rootEl.addEventListener("mouseleave", start);
+  start();
+}
 function renderFooter() {
   return `<footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
@@ -436,6 +497,7 @@ function renderFooter() {
 function render() {
   document.documentElement.lang = Demo.lang() === "ur" ? "ur-Latn" : "en";
   const isDark = Demo.theme() === "dark";
+  const currentPal = Demo.palette();
   const views = { home, printers: listing, detail: productDetails, rent, repair, contact };
   const chat = t("WhatsApp", "WhatsApp");
   const hello = t("Assalam o Alaikum, I’d like to ask Ehsan Printers about your services.", "Assalam o Alaikum, mujhe Ehsan Printers ki services ki maloomat chahiye.");
@@ -443,7 +505,10 @@ function render() {
     <header class="public-header"><div class="navbar"><a class="brand" href="${path()}"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
     <div class="header-actions">
       <div class="language" aria-label="${t("Language", "Zabaan")}"><button type="button" data-lang="en" aria-pressed="${Demo.lang() === "en"}">EN</button><button type="button" data-lang="ur" aria-pressed="${Demo.lang() === "ur"}">Urdu</button></div>
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Light mode" : "Dark mode"}">${isDark ? icons.sun : icons.moon}</button>
+      <select class="palette-select" data-palette-select aria-label="Color scheme" title="Switch color scheme">
+        ${Demo.palettes.map((p) => `<option value="${p.id}"${p.id === currentPal ? " selected" : ""}>${p.label}</option>`).join("")}
+      </select>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Day mode" : "Night mode"}">${isDark ? icons.sun : icons.moon}</button>
       <a class="button compact primary" href="${path("admin")}">${t("Admin", "Admin")}</a>
       ${callButton("compact call-hide")}
     </div>
@@ -457,11 +522,15 @@ function render() {
     render();
     app.querySelector(`[data-lang="${button.dataset.lang}"]`).focus();
   }));
+  app.querySelector("[data-palette-select]")?.addEventListener("change", (event) => {
+    Demo.setPalette(event.target.value);
+  });
   app.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     Demo.setTheme(Demo.theme() === "dark" ? "light" : "dark");
     render();
   });
   app.querySelectorAll("[data-wa]").forEach((link) => link.addEventListener("click", () => Demo.countTap()));
+  if (page === "home") initializeCarousel();
   if (page === "printers") initializeListing();
   if (page === "rent") initializeRental();
   if (page === "repair") initializeRepair();

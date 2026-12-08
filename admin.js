@@ -272,6 +272,7 @@ function render() {
   const id = decodeURIComponent(encoded);
   const state = Demo.load();
   const isDark = Demo.theme() === "dark";
+  const currentPal = Demo.palette();
   const overdueOrDue = state.rentals.filter((r) => openItems(r).length && r.end <= today()).length;
   const reqCount = state.rentals.filter((r) => r.status === "Request").length;
   const readyRepairs = state.repairs.filter((r) => r.status === "Ready").length;
@@ -291,7 +292,10 @@ function render() {
       <a href="#today" class="brand"><img src="${root}assets/mark.svg" width="32" height="32" alt="">Ehsan Printers</a>
       <div class="actions">
         <span class="pill">Owner Demo</span>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Light mode" : "Dark mode"}">${isDark ? navIcons.sun : navIcons.moon}</button>
+        <select class="palette-select" data-palette-select aria-label="Color scheme" title="Switch color scheme">
+          ${Demo.palettes.map((p) => `<option value="${p.id}"${p.id === currentPal ? " selected" : ""}>${p.label}</option>`).join("")}
+        </select>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="${isDark ? "Switch to light mode" : "Switch to dark mode"}" title="${isDark ? "Day mode" : "Night mode"}">${isDark ? navIcons.sun : navIcons.moon}</button>
         <a class="button compact" href="${root}">Customer Site</a>
       </div>
     </div></header>
@@ -303,6 +307,9 @@ function render() {
     }).join("")}</nav>
     <dialog id="admin-dialog" class="sheet"></dialog>`;
 
+  app.querySelector("[data-palette-select]")?.addEventListener("change", (event) => {
+    Demo.setPalette(event.target.value);
+  });
   app.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     Demo.setTheme(Demo.theme() === "dark" ? "light" : "dark");
     render();
