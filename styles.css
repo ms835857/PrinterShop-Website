@@ -618,3 +618,8 @@ body[data-page="admin"] { background: var(--bg); }
   .sheet:has(.print-content) { position: static; border: 0; max-height: none; max-width: none; width: 100%; margin: 0; overflow: visible; box-shadow: none; }
   .sheet::backdrop { background: none; }
 }
+
+@media (max-width: 460px) {
+  .navbar { flex-wrap: wrap; justify-content: center; }
+  .header-actions { flex-wrap: wrap; justify-content: center; }
+}
